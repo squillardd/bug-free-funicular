@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nourish">
+<meta name="theme-color" content="#0f0f1a">
+<title>Nourish — Food Diary</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f1a;
+  --surface: #1a1a2e;
+  --surface2: #222238;
+  --surface3: #2e2e50;
+  --accent: #c8a2c8;
+  --accent2: #f4a7b9;
+  --accent3: #a8d8c8;
+  --accent4: #f7c97e;
+  --text: #f0ece8;
+  --text2: #a09898;
+  --text3: #706868;
+  --radius: 20px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(200,162,200,0.10) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 30% at 10% 80%, rgba(168,216,200,0.08) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 50% 50%, rgba(244,167,185,0.05) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+#app {
+  position: relative;
+  z-index: 1;
+  max-width: 430px;
+  margin: 0 auto;
+  padding-bottom: calc(90px + var(--safe-bottom));
+}
+
+/* ── Header ── */
+.header {
+  padding: calc(16px + var(--safe-top)) 24px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.header-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--text) 0%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.header-date {
+  font-size: 11px;
+  color: var(--text2);
+  font-weight: 300;
+  text-align: right;
+  line-height: 1.5;
+}
+
+/* ── Date nav ── */
+.date-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 24px 14px;
+}
+.date-nav button {
+  background: var(--surface2);
+  border: none;
+  color: var(--text2);
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.date-nav button:active { transform: scale(0.88); }
+.date-label {
+  flex: 1;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text2);
+  font-weight: 500;
+}
+
+/* ── Install banner ── */
+.install-banner {
+  margin: 0 16px 12px;
+  background: linear-gradient(135deg, rgba(200,162,200,0.12), rgba(244,167,185,0.08));
+  border: 1px solid rgba(200,162,200,0.2);
+  border-radius: 14px;
+  padding: 11px 15px;
+  font-size: 12px;
+  color: var(--text2);
+  line-height: 1.5;
+  display: none;
+}
+.install-banner.show { display: block; }
+.install-banner strong { color: var(--accent); }
+
+/* ── Macros card ── */
+.macros-card {
+  margin: 0 16px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.card-label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 12px;
+  font-weight: 500;
+}
+.calories-big {
+  font-family: 'Playfair Display', serif;
+  font-size: 46px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.calories-label { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+.cal-bar { height: 4px; background: var(--surface2); border-radius: 2px; margin-bottom: 12px; overflow: hidden; }
+.cal-bar-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  transition: width 0.5s ease;
+}
+.macros-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.macro-pill { background: var(--surface2); border-radius: 12px; padding: 9px 10px; text-align: center; }
+.macro-val { font-size: 17px; font-weight: 500; }
+.macro-name { font-size: 9px; color: var(--text3); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+.macro-pill.carbs .macro-val { color: var(--accent2); }
+.macro-pill.protein .macro-val { color: var(--accent); }
+.macro-pill.fat .macro-val { color: var(--accent3); }
+
+/* ── Goal editor ── */
+.goal-edit {
+  margin: 0 16px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 14px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.goal-edit:active { background: var(--surface2); }
+.goal-edit-left-sub { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--text3); margin-bottom: 2px; }
+.goal-edit-val { font-size: 18px; font-weight: 500; color: var(--text); }
+.goal-edit-right { font-size: 18px; color: var(--text3); }
+
+/* ── Section divider ── */
+.section-header {
+  padding: 16px 24px 8px;
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-weight: 500;
+}
+
+/* ── Meal group ── */
+.meal-group {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.meal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 16px 9px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  gap: 8px;
+}
+.meal-header-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+.meal-name { font-size: 12px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+.meal-time-btn {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 3px 9px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s;
+}
+.meal-time-btn.set { color: var(--accent3); border-color: rgba(168,216,200,0.3); }
+.meal-cal { font-size: 12px; color: var(--text3); flex-shrink: 0; }
+.entry-row {
+  display: flex;
+  align-items: center;
+  padding: 11px 16px;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  animation: slideIn 0.22s ease;
+}
+@keyframes slideIn { from { opacity:0; transform:translateY(-6px);} to { opacity:1; transform:translateY(0);} }
+.entry-emoji { font-size: 22px; width: 32px; text-align: center; flex-shrink: 0; }
+.entry-info { flex: 1; min-width: 0; }
+.entry-name { font-size: 14px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.entry-macros { font-size: 10px; color: var(--text3); margin-top: 1px; }
+.entry-cal { font-size: 13px; color: var(--text2); font-weight: 500; flex-shrink: 0; }
+.entry-delete {
+  background: none; border: none; color: var(--text3);
+  font-size: 18px; cursor: pointer; padding: 4px 4px 4px 8px;
+  opacity: 0.5; transition: opacity 0.15s; flex-shrink: 0;
+}
+.entry-delete:active { opacity: 1; color: #ff6b6b; }
+.meal-add {
+  padding: 10px 16px;
+  display: flex; align-items: center; gap: 6px;
+  color: var(--text3); font-size: 12px; cursor: pointer;
+  border-top: 1px solid rgba(255,255,255,0.04);
+  transition: color 0.15s;
+}
+.meal-add:active { color: var(--accent); }
+.empty-meal { padding: 14px 16px; text-align: center; color: var(--text3); font-size: 12px; font-style: italic; }
+
+/* ── Snack section ── */
+.snack-section {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.snack-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px 9px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.snack-add-btn {
+  background: rgba(200,162,200,0.12);
+  border: 1px dashed rgba(200,162,200,0.3);
+  border-radius: 10px;
+  color: var(--accent);
+  font-size: 12px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.snack-add-btn:active { background: rgba(200,162,200,0.2); }
+
+/* ── Medications ── */
+.med-card {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.med-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 13px 16px 9px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.med-manage-btn {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 20px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.med-row {
+  display: flex; align-items: center;
+  padding: 13px 16px;
+  gap: 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+}
+.med-row:last-child { border-bottom: none; }
+.med-checkbox {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.med-checkbox.checked {
+  background: rgba(168,216,200,0.2);
+  border-color: var(--accent3);
+}
+.med-info { flex: 1; min-width: 0; }
+.med-name { font-size: 14px; color: var(--text); }
+.med-details { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.med-log-btn {
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.med-log-btn.taken { color: var(--accent3); border-color: rgba(168,216,200,0.3); }
+.med-empty { padding: 16px; text-align: center; color: var(--text3); font-size: 12px; font-style: italic; }
+
+/* ── Water ── */
+.water-card {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.water-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.water-cups { display: flex; gap: 6px; flex-wrap: wrap; }
+.water-cup {
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  background: var(--surface2);
+  border: 1.5px solid rgba(255,255,255,0.08);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+  transition: all 0.15s;
+}
+.water-cup.filled { background: rgba(168,216,200,0.18); border-color: var(--accent3); }
+
+/* ── Daily Reflection ── */
+.reflection-card {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.reflection-section { margin-bottom: 20px; }
+.reflection-section:last-child { margin-bottom: 0; }
+.reflection-sub {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+/* Energy 1-10 */
+.energy-track {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+.energy-btn {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  border: 1.5px solid rgba(255,255,255,0.06);
+  background: var(--surface2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  transition: all 0.15s;
+}
+.energy-btn.selected {
+  border-color: var(--accent);
+  background: rgba(200,162,200,0.2);
+  color: var(--accent);
+}
+/* color gradient for energy */
+.energy-btn[data-v="1"].selected,.energy-btn[data-v="2"].selected { border-color:#f4a7b9; background:rgba(244,167,185,0.18); color:#f4a7b9; }
+.energy-btn[data-v="3"].selected,.energy-btn[data-v="4"].selected { border-color:#f7c97e; background:rgba(247,201,126,0.18); color:#f7c97e; }
+.energy-btn[data-v="5"].selected,.energy-btn[data-v="6"].selected { border-color:var(--accent); background:rgba(200,162,200,0.18); color:var(--accent); }
+.energy-btn[data-v="7"].selected,.energy-btn[data-v="8"].selected { border-color:var(--accent3); background:rgba(168,216,200,0.18); color:var(--accent3); }
+.energy-btn[data-v="9"].selected,.energy-btn[data-v="10"].selected { border-color:#a8e0a8; background:rgba(168,224,168,0.18); color:#a8e0a8; }
+
+/* Mood grid */
+.mood-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.mood-opt {
+  background: var(--surface2);
+  border: 1.5px solid rgba(255,255,255,0.06);
+  border-radius: 12px;
+  padding: 9px 4px 7px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.mood-opt .m-emoji { font-size: 20px; display: block; }
+.mood-opt .m-word { font-size: 9px; color: var(--text3); display: block; margin-top: 3px; text-transform: uppercase; letter-spacing: 0.5px; }
+.mood-opt.selected { border-color: var(--accent2); background: rgba(244,167,185,0.15); }
+.mood-opt.selected .m-word { color: var(--accent2); }
+
+/* Sleep / wake */
+.sleep-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.sleep-field label {
+  font-size: 10px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: block;
+  margin-bottom: 6px;
+}
+.sleep-field input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: var(--text);
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s;
+}
+.sleep-field input:focus { border-color: var(--accent); }
+.sleep-duration {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text3);
+  text-align: center;
+}
+.sleep-duration span { color: var(--accent3); font-weight: 500; }
+
+/* ── Notes ── */
+.notes-card {
+  margin: 0 16px 8px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.notes-card textarea {
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--text2);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  resize: none;
+  outline: none;
+  min-height: 64px;
+  line-height: 1.6;
+}
+.notes-card textarea::placeholder { color: var(--text3); }
+
+/* ── Bedtime card ── */
+.bedtime-card {
+  margin: 0 16px 16px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.bedtime-icon { font-size: 28px; flex-shrink: 0; }
+.bedtime-content { flex: 1; }
+.bedtime-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 6px; font-weight: 500; }
+.bedtime-input {
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 9px 14px;
+  color: var(--text);
+  font-size: 15px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  -webkit-appearance: none;
+  width: 100%;
+  transition: border-color 0.15s;
+}
+.bedtime-input:focus { border-color: var(--accent); }
+.bedtime-note { font-size: 11px; color: var(--text3); margin-top: 6px; }
+.bedtime-note span { color: var(--accent); }
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: calc(22px + var(--safe-bottom));
+  right: 20px;
+  width: 58px; height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(200,162,200,0.4);
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.15s, box-shadow 0.15s;
+  z-index: 100;
+}
+.fab:active { transform: scale(0.91); box-shadow: 0 4px 14px rgba(200,162,200,0.3); }
+
+/* ── Modals (shared) ── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-sheet {
+  background: var(--surface);
+  border-radius: 28px 28px 0 0;
+  width: 100%;
+  padding: 10px 22px calc(22px + var(--safe-bottom));
+  transform: translateY(100%);
+  transition: transform 0.32s cubic-bezier(0.4,0,0.2,1);
+  border-top: 1px solid rgba(255,255,255,0.08);
+  max-height: 92vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-overlay.open .modal-sheet { transform: translateY(0); }
+.modal-handle { width: 38px; height: 4px; background: var(--surface3); border-radius: 2px; margin: 0 auto 18px; }
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  margin-bottom: 18px;
+  color: var(--text);
+}
+.form-group { margin-bottom: 13px; }
+.form-label {
+  font-size: 10px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 5px; display: block; font-weight: 500;
+}
+.form-input {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 14px;
+  padding: 12px 15px;
+  color: var(--text);
+  font-size: 16px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color 0.15s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.form-input:focus { border-color: var(--accent); }
+.form-input::placeholder { color: var(--text3); }
+.form-row-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 7px; }
+.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.submit-btn {
+  width: 100%;
+  padding: 15px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none;
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 18px;
+  transition: opacity 0.15s, transform 0.15s;
+}
+.submit-btn:active { opacity: 0.85; transform: scale(0.98); }
+.secondary-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 14px;
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.08);
+  color: var(--text2);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  margin-top: 10px;
+  transition: background 0.15s;
+}
+.secondary-btn:active { background: var(--surface3); }
+
+/* ── Food search ── */
+.search-status {
+  font-size: 11px;
+  color: var(--text3);
+  text-align: center;
+  padding: 6px 0 2px;
+  min-height: 20px;
+}
+.search-results {
+  max-height: 180px;
+  overflow-y: auto;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: var(--surface2);
+  margin-bottom: 10px;
+  display: none;
+}
+.search-results.show { display: block; }
+.search-result-item {
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.search-result-item:last-child { border-bottom: none; }
+.search-result-item:active { background: var(--surface3); }
+.sri-name { font-size: 14px; color: var(--text); }
+.sri-meta { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* ── Quick chips ── */
+.quick-label {
+  font-size: 10px; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px;
+  margin-bottom: 7px; font-weight: 500;
+}
+.quick-scroll {
+  display: flex; gap: 7px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  margin-bottom: 14px;
+}
+.quick-scroll::-webkit-scrollbar { display: none; }
+.quick-chip {
+  background: var(--surface2);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 40px;
+  padding: 7px 13px;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--text2);
+  display: flex; align-items: center; gap: 5px;
+  flex-shrink: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+.quick-chip:active { border-color: var(--accent); background: var(--surface3); }
+
+/* ── Medication manage modal items ── */
+.med-manage-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.med-manage-item:last-child { border-bottom: none; }
+.med-manage-name { font-size: 14px; color: var(--text); }
+.med-manage-sub { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.med-remove-btn {
+  background: rgba(255,100,100,0.1);
+  border: 1px solid rgba(255,100,100,0.2);
+  border-radius: 8px;
+  color: #ff8080;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.with-food-toggle {
+  display: flex; align-items: center; gap: 10px;
+  margin-top: 6px;
+}
+.toggle-pill {
+  display: flex;
+  background: var(--surface2);
+  border-radius: 40px;
+  border: 1px solid rgba(255,255,255,0.07);
+  overflow: hidden;
+}
+.toggle-pill button {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 12px;
+  padding: 7px 14px;
+  cursor: pointer;
+  font-family: 'DM Sans', sans-serif;
+  transition: all 0.15s;
+}
+.toggle-pill button.active {
+  background: rgba(200,162,200,0.2);
+  color: var(--accent);
+}
+
+/* ── Med log detail ── */
+.med-log-detail {
+  font-size: 11px;
+  color: var(--text3);
+  margin-top: 1px;
+}
+.med-log-detail.taken { color: var(--accent3); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title">Nourish</div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+  <div class="date-nav">
+    <button onclick="changeDay(-1)">‹</button>
+    <div class="date-label" id="dateLabel"></div>
+    <button onclick="changeDay(1)">›</button>
+  </div>
+
+  <div class="install-banner" id="installBanner">
+    📲 <strong>Install tip:</strong> In Safari tap Share → "Add to Home Screen" for offline access.
+  </div>
+
+  <!-- Macros summary -->
+  <div class="macros-card">
+    <div class="card-label">Today's Intake</div>
+    <div class="calories-big" id="totalCal">0</div>
+    <div class="calories-label" id="calGoalLabel">of 2000 kcal goal</div>
+    <div class="cal-bar"><div class="cal-bar-fill" id="calBar" style="width:0%"></div></div>
+    <div class="macros-row">
+      <div class="macro-pill carbs"><div class="macro-val" id="totalCarbs">0g</div><div class="macro-name">Carbs</div></div>
+      <div class="macro-pill protein"><div class="macro-val" id="totalProtein">0g</div><div class="macro-name">Protein</div></div>
+      <div class="macro-pill fat"><div class="macro-val" id="totalFat">0g</div><div class="macro-name">Fat</div></div>
+    </div>
+  </div>
+
+  <div class="goal-edit" onclick="editGoal()">
+    <div>
+      <div class="goal-edit-left-sub">Calorie Goal</div>
+      <div class="goal-edit-val" id="goalDisplay">2000 kcal</div>
+    </div>
+    <div class="goal-edit-right">✎</div>
+  </div>
+
+  <!-- Meals -->
+  <div class="section-header">🍽️ Meals</div>
+  <div id="mealsContainer"></div>
+
+  <!-- Snacks -->
+  <div class="section-header">🍎 Snacks</div>
+  <div id="snacksContainer"></div>
+
+  <!-- Medications -->
+  <div class="section-header">💊 Medications</div>
+  <div class="med-card">
+    <div class="med-card-header">
+      <div class="card-label" style="margin:0">Daily Medications</div>
+      <button class="med-manage-btn" onclick="openMedManage()">Manage</button>
+    </div>
+    <div id="medList"></div>
+  </div>
+
+  <!-- Water -->
+  <div class="water-card">
+    <div class="water-row">
+      <div class="card-label" style="margin:0">💧 Hydration</div>
+      <div style="font-size:12px;color:var(--text3)" id="waterCount">0 / 8</div>
+    </div>
+    <div class="water-cups" id="waterCups"></div>
+  </div>
+
+  <!-- Daily Reflection -->
+  <div class="section-header">✨ Daily Reflection</div>
+  <div class="reflection-card">
+
+    <div class="reflection-section">
+      <div class="reflection-sub">⚡ Energy Level</div>
+      <div class="energy-track" id="energyTrack"></div>
+    </div>
+
+    <div class="reflection-section">
+      <div class="reflection-sub">😊 Mood</div>
+      <div class="mood-grid" id="moodGrid"></div>
+    </div>
+
+    <div class="reflection-section">
+      <div class="reflection-sub">😴 Sleep</div>
+      <div class="sleep-row">
+        <div class="sleep-field">
+          <label>Fell asleep</label>
+          <input type="time" id="sleepTime" class="form-input" style="padding:10px 12px;" onchange="saveSleep()">
+        </div>
+        <div class="sleep-field">
+          <label>Woke up</label>
+          <input type="time" id="wakeTime" class="form-input" style="padding:10px 12px;" onchange="saveSleep()">
+        </div>
+      </div>
+      <div class="sleep-duration" id="sleepDuration"></div>
+    </div>
+
+  </div>
+
+  <!-- Notes -->
+  <div class="notes-card">
+    <div class="card-label">📝 Notes</div>
+    <textarea id="notesArea" placeholder="How are you feeling today? Any patterns you noticed…" onblur="saveNotes()"></textarea>
+  </div>
+
+  <!-- Bedtime -->
+  <div class="bedtime-card">
+    <div class="bedtime-icon">🌙</div>
+    <div class="bedtime-content">
+      <div class="bedtime-label">Tonight's Bedtime Goal</div>
+      <input type="time" id="bedtimeInput" class="bedtime-input" onchange="saveBedtime()">
+      <div class="bedtime-note" id="bedtimeNote"></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<button class="fab" onclick="openFoodModal(null)">+</button>
+
+<!-- ══════════════════════════════
+     FOOD ADD MODAL
+══════════════════════════════ -->
+<div class="modal-overlay" id="foodModal" onclick="closeModal('foodModal', $event)">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Add Food</div>
+
+    <div class="quick-label">Quick Add</div>
+    <div class="quick-scroll" id="quickScroll"></div>
+
+    <div class="form-group">
+      <label class="form-label">Search or enter food</label>
+      <input class="form-input" id="foodName" type="text" placeholder="e.g. 1 cup brown rice" autocomplete="off" autocorrect="off" oninput="onFoodSearch(this.value)">
+    </div>
+    <div class="search-status" id="searchStatus"></div>
+    <div class="search-results" id="searchResults"></div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label">Meal / Snack</label>
+        <select class="form-input" id="mealSelect">
+          <option value="Breakfast">🌅 Breakfast</option>
+          <option value="Lunch">🌞 Lunch</option>
+          <option value="Dinner">🌙 Dinner</option>
+          <option value="Snack">🍎 Snack</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Time eaten</label>
+        <input type="time" class="form-input" id="foodTime" style="padding:11px 12px;">
+      </div>
+    </div>
+
+    <div class="form-row-4">
+      <div class="form-group">
+        <label class="form-label">Calories</label>
+        <input class="form-input" id="foodCal" type="number" placeholder="kcal" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Carbs</label>
+        <input class="form-input" id="foodCarbs" type="number" placeholder="g" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Protein</label>
+        <input class="form-input" id="foodProtein" type="number" placeholder="g" inputmode="numeric">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Fat</label>
+        <input class="form-input" id="foodFat" type="number" placeholder="g" inputmode="numeric">
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="addEntry()">Add to Diary</button>
+    <button class="secondary-btn" onclick="closeModalById('foodModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MEAL TIME MODAL
+══════════════════════════════ -->
+<div class="modal-overlay" id="mealTimeModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="mealTimeTitle">Set Meal Time</div>
+    <div class="form-group">
+      <label class="form-label">What time did you have this meal?</label>
+      <input type="time" class="form-input" id="mealTimeInput" style="font-size:20px;padding:14px;">
+    </div>
+    <button class="submit-btn" onclick="saveMealTime()">Save Time</button>
+    <button class="secondary-btn" onclick="closeModalById('mealTimeModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MEDICATION LOG MODAL
+══════════════════════════════ -->
+<div class="modal-overlay" id="medLogModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="medLogTitle">Log Medication</div>
+
+    <div class="form-group">
+      <label class="form-label">Time taken</label>
+      <input type="time" class="form-input" id="medLogTime" style="font-size:18px;padding:13px;">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Taken with food?</label>
+      <div class="toggle-pill" id="medFoodToggle">
+        <button onclick="setMedFood('yes')" id="medFoodYes">🍽️ With food</button>
+        <button onclick="setMedFood('no')" id="medFoodNo">💊 Without food</button>
+      </div>
+    </div>
+
+    <button class="submit-btn" onclick="saveMedLog()">Log Medication</button>
+    <button class="secondary-btn" onclick="closeModalById('medLogModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MEDICATION MANAGE MODAL
+══════════════════════════════ -->
+<div class="modal-overlay" id="medManageModal">
+  <div class="modal-sheet" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Manage Medications</div>
+    <div id="medManageList"></div>
+
+    <div style="margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.06)">
+      <div class="form-group">
+        <label class="form-label">Medication Name</label>
+        <input class="form-input" id="newMedName" type="text" placeholder="e.g. Vitamin D" autocorrect="off">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Dose (optional)</label>
+        <input class="form-input" id="newMedDose" type="text" placeholder="e.g. 1000mg" autocorrect="off">
+      </div>
+      <button class="submit-btn" onclick="addMedication()">+ Add Medication</button>
+    </div>
+
+    <button class="secondary-btn" onclick="closeModalById('medManageModal')">Done</button>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════
+   DATA
+════════════════════════════ */
+const MEALS_ORDER = ['Breakfast','Lunch','Dinner'];
+const MEAL_ICONS = { Breakfast:'🌅', Lunch:'🌞', Dinner:'🌙', Snack:'🍎' };
+
+const MOODS = [
+  {emoji:'😴', label:'Drained'},
+  {emoji:'😔', label:'Down'},
+  {emoji:'😐', label:'Meh'},
+  {emoji:'😌', label:'Calm'},
+  {emoji:'😊', label:'Happy'},
+  {emoji:'😤', label:'Stressed'},
+  {emoji:'😰', label:'Anxious'},
+  {emoji:'🥰', label:'Great'},
+];
+
+const QUICK_FOODS = [
+  {name:'Banana',cal:89,carbs:23,protein:1,fat:0,emoji:'🍌'},
+  {name:'Coffee (black)',cal:2,carbs:0,protein:0,fat:0,emoji:'☕'},
+  {name:'Eggs ×2',cal:140,carbs:1,protein:12,fat:10,emoji:'🥚'},
+  {name:'Toast (1 slice)',cal:80,carbs:15,protein:3,fat:1,emoji:'🍞'},
+  {name:'Greek Yogurt',cal:100,carbs:7,protein:17,fat:0,emoji:'🥛'},
+  {name:'Chicken Breast',cal:165,carbs:0,protein:31,fat:4,emoji:'🍗'},
+  {name:'Brown Rice (1c)',cal:216,carbs:45,protein:5,fat:2,emoji:'🍚'},
+  {name:'Apple',cal:95,carbs:25,protein:0,fat:0,emoji:'🍎'},
+  {name:'Almonds (1oz)',cal:164,carbs:6,protein:6,fat:14,emoji:'🌰'},
+  {name:'Salad',cal:50,carbs:8,protein:3,fat:2,emoji:'🥗'},
+  {name:'Salmon (4oz)',cal:208,carbs:0,protein:20,fat:13,emoji:'🐟'},
+  {name:'Avocado (½)',cal:120,carbs:6,protein:2,fat:11,emoji:'🥑'},
+  {name:'Oatmeal (½c)',cal:150,carbs:27,protein:5,fat:3,emoji:'🥣'},
+  {name:'Pasta (1c)',cal:220,carbs:43,protein:8,fat:1,emoji:'🍝'},
+  {name:'Orange',cal:62,carbs:15,protein:1,fat:0,emoji:'🍊'},
+  {name:'Cheese slice',cal:110,carbs:0,protein:7,fat:9,emoji:'🧀'},
+];
+
+let currentDate = todayStr();
+let db = loadAll();
+let _targetMeal = null;
+let _editMedIdx = null;
+let _editMealTimeTarget = null;
+let _medFoodWithFood = 'yes';
+let _searchTimer = null;
+
+function todayStr() { return new Date().toISOString().slice(0,10); }
+function loadAll() { try { return JSON.parse(localStorage.getItem('nourish_v3')||'{}'); } catch(e) { return {}; } }
+function saveAll() { localStorage.setItem('nourish_v3', JSON.stringify(db)); }
+
+function getDay(d) {
+  if (!db[d]) db[d] = {};
+  const day = db[d];
+  if (!day.entries) day.entries = [];
+  if (!day.snacks) day.snacks = [];
+  if (day.water === undefined) day.water = 0;
+  if (!day.mealTimes) day.mealTimes = {};
+  if (!day.medLogs) day.medLogs = {};
+  if (!day.reflection) day.reflection = { energy: 0, mood: '', sleepTime: '', wakeTime: '', notes: '', bedtime: '' };
+  return day;
+}
+
+function getMeds() {
+  try { return JSON.parse(localStorage.getItem('nourish_meds')||'[]'); } catch(e) { return []; }
+}
+function saveMeds(meds) { localStorage.setItem('nourish_meds', JSON.stringify(meds)); }
+function getGoal() { return parseInt(localStorage.getItem('nourish_goal')||'2000'); }
+
+/* ════════════════════════════
+   RENDER
+════════════════════════════ */
+function render() {
+  const day = getDay(currentDate);
+
+  // Dates
+  const d = new Date(currentDate+'T00:00:00');
+  const full = d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+  const isToday = currentDate === todayStr();
+  const isYest = currentDate === (() => { const y=new Date(); y.setDate(y.getDate()-1); return y.toISOString().slice(0,10); })();
+  document.getElementById('dateLabel').textContent = isToday ? 'Today' : isYest ? 'Yesterday' : full;
+  document.getElementById('headerDate').innerHTML = full.replace(',','<br>');
+
+  // Totals
+  const all = [...day.entries, ...day.snacks];
+  let cal=0,carbs=0,protein=0,fat=0;
+  all.forEach(e => { cal+=e.cal||0; carbs+=e.carbs||0; protein+=e.protein||0; fat+=e.fat||0; });
+  document.getElementById('totalCal').textContent = Math.round(cal);
+  document.getElementById('totalCarbs').textContent = Math.round(carbs)+'g';
+  document.getElementById('totalProtein').textContent = Math.round(protein)+'g';
+  document.getElementById('totalFat').textContent = Math.round(fat)+'g';
+  const goal = getGoal();
+  document.getElementById('calGoalLabel').textContent = `of ${goal} kcal goal`;
+  document.getElementById('goalDisplay').textContent = `${goal} kcal`;
+  document.getElementById('calBar').style.width = Math.min(100, Math.round(cal/goal*100))+'%';
+
+  renderMeals();
+  renderSnacks();
+  renderMeds();
+  renderWater();
+  renderReflection();
+  renderNotes();
+  renderBedtime();
+}
+
+/* ── Meals ── */
+function renderMeals() {
+  const day = getDay(currentDate);
+  const container = document.getElementById('mealsContainer');
+  container.innerHTML = '';
+
+  MEALS_ORDER.forEach(meal => {
+    const entries = day.entries.filter(e => e.meal === meal);
+    const mealCal = entries.reduce((s,e) => s+(e.cal||0), 0);
+    const timeSet = day.mealTimes[meal];
+
+    const grp = document.createElement('div');
+    grp.className = 'meal-group';
+
+    const timeBtnClass = timeSet ? 'meal-time-btn set' : 'meal-time-btn';
+    const timeBtnText = timeSet ? `🕐 ${fmtTime(timeSet)}` : '+ time';
+    grp.innerHTML = `
+      <div class="meal-header">
+        <div class="meal-header-left">
+          <div class="meal-name">${MEAL_ICONS[meal]} ${meal}</div>
+          <button class="${timeBtnClass}" onclick="openMealTime('${meal}')">${timeBtnText}</button>
+        </div>
+        <div class="meal-cal">${entries.length ? Math.round(mealCal)+' kcal' : '—'}</div>
+      </div>
+    `;
+
+    if (entries.length === 0) {
+      const em = document.createElement('div');
+      em.className = 'empty-meal';
+      em.textContent = 'Nothing logged yet';
+      grp.appendChild(em);
+    } else {
+      entries.forEach(entry => {
+        const globalIdx = day.entries.indexOf(entry);
+        const row = document.createElement('div');
+        row.className = 'entry-row';
+        row.innerHTML = `
+          <div class="entry-emoji">${entry.emoji||'🍽️'}</div>
+          <div class="entry-info">
+            <div class="entry-name">${escHtml(entry.name)}</div>
+            <div class="entry-macros">C:${entry.carbs||0}g &nbsp;P:${entry.protein||0}g &nbsp;F:${entry.fat||0}g${entry.time?' &nbsp;· '+fmtTime(entry.time):''}</div>
+          </div>
+          <div class="entry-cal">${entry.cal||0}</div>
+          <button class="entry-delete" onclick="deleteEntry('meal',${globalIdx})">×</button>
+        `;
+        grp.appendChild(row);
+      });
+    }
+
+    const addBtn = document.createElement('div');
+    addBtn.className = 'meal-add';
+    addBtn.innerHTML = `<span style="font-size:16px">+</span> Add to ${meal}`;
+    addBtn.onclick = () => openFoodModal(meal);
+    grp.appendChild(addBtn);
+    container.appendChild(grp);
+  });
+}
+
+/* ── Snacks ── */
+function renderSnacks() {
+  const day = getDay(currentDate);
+  const container = document.getElementById('snacksContainer');
+  container.innerHTML = '';
+
+  const grp = document.createElement('div');
+  grp.className = 'snack-section';
+
+  const snackCal = day.snacks.reduce((s,e) => s+(e.cal||0), 0);
+  const hdr = document.createElement('div');
+  hdr.className = 'snack-header';
+  hdr.innerHTML = `
+    <div class="card-label" style="margin:0">🍎 Snacks &nbsp;<span style="color:var(--text3);font-size:10px">${day.snacks.length ? Math.round(snackCal)+' kcal' : ''}</span></div>
+    <button class="snack-add-btn" onclick="openFoodModal('Snack')">+ Add Snack</button>
+  `;
+  grp.appendChild(hdr);
+
+  if (day.snacks.length === 0) {
+    const em = document.createElement('div');
+    em.className = 'empty-meal';
+    em.textContent = 'No snacks logged';
+    grp.appendChild(em);
+  } else {
+    day.snacks.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = 'entry-row';
+      row.innerHTML = `
+        <div class="entry-emoji">${entry.emoji||'🍎'}</div>
+        <div class="entry-info">
+          <div class="entry-name">${escHtml(entry.name)}</div>
+          <div class="entry-macros">C:${entry.carbs||0}g &nbsp;P:${entry.protein||0}g &nbsp;F:${entry.fat||0}g${entry.time?' &nbsp;· '+fmtTime(entry.time):''}</div>
+        </div>
+        <div class="entry-cal">${entry.cal||0}</div>
+        <button class="entry-delete" onclick="deleteEntry('snack',${idx})">×</button>
+      `;
+      grp.appendChild(row);
+    });
+  }
+
+  container.appendChild(grp);
+}
+
+/* ── Meds ── */
+function renderMeds() {
+  const day = getDay(currentDate);
+  const meds = getMeds();
+  const list = document.getElementById('medList');
+  list.innerHTML = '';
+
+  if (meds.length === 0) {
+    list.innerHTML = '<div class="med-empty">No medications set up yet — tap Manage to add them.</div>';
+    return;
+  }
+
+  meds.forEach((med, idx) => {
+    const log = day.medLogs[idx];
+    const taken = !!log;
+
+    const row = document.createElement('div');
+    row.className = 'med-row';
+
+    const chk = document.createElement('div');
+    chk.className = 'med-checkbox' + (taken ? ' checked' : '');
+    chk.textContent = taken ? '✓' : '';
+    chk.onclick = () => { if (taken) { unlogMed(idx); } else { openMedLog(idx); } };
+
+    const info = document.createElement('div');
+    info.className = 'med-info';
+    info.innerHTML = `
+      <div class="med-name">${escHtml(med.name)}${med.dose ? ' <span style="color:var(--text3);font-size:12px">'+escHtml(med.dose)+'</span>' : ''}</div>
+      <div class="med-log-detail ${taken ? 'taken' : ''}">${taken ? `✓ Taken at ${fmtTime(log.time)} · ${log.withFood==='yes'?'With food':'Without food'}` : 'Not logged today'}</div>
+    `;
+
+    const btn = document.createElement('button');
+    btn.className = 'med-log-btn' + (taken ? ' taken' : '');
+    btn.textContent = taken ? '✓ Logged' : 'Log';
+    btn.onclick = () => taken ? unlogMed(idx) : openMedLog(idx);
+
+    row.appendChild(chk);
+    row.appendChild(info);
+    row.appendChild(btn);
+    list.appendChild(row);
+  });
+}
+
+/* ── Water ── */
+function renderWater() {
+  const day = getDay(currentDate);
+  const w = day.water || 0;
+  document.getElementById('waterCount').textContent = `${w} / 8`;
+  const cups = document.getElementById('waterCups');
+  cups.innerHTML = '';
+  for (let i=0; i<8; i++) {
+    const cup = document.createElement('div');
+    cup.className = 'water-cup' + (i < w ? ' filled' : '');
+    cup.textContent = i < w ? '💧' : '○';
+    cup.onclick = () => { const day=getDay(currentDate); day.water = (i < day.water) ? i : i+1; saveAll(); renderWater(); };
+    cups.appendChild(cup);
+  }
+}
+
+/* ── Reflection ── */
+function renderReflection() {
+  const day = getDay(currentDate);
+  const r = day.reflection;
+
+  // Energy 1-10
+  const et = document.getElementById('energyTrack');
+  et.innerHTML = '';
+  for (let i=1; i<=10; i++) {
+    const b = document.createElement('div');
+    b.className = 'energy-btn' + (r.energy === i ? ' selected' : '');
+    b.dataset.v = i;
+    b.textContent = i;
+    b.onclick = () => { const d=getDay(currentDate); d.reflection.energy = d.reflection.energy===i?0:i; saveAll(); renderReflection(); };
+    et.appendChild(b);
+  }
+
+  // Mood grid
+  const mg = document.getElementById('moodGrid');
+  mg.innerHTML = '';
+  MOODS.forEach(m => {
+    const opt = document.createElement('div');
+    opt.className = 'mood-opt' + (r.mood === m.label ? ' selected' : '');
+    opt.innerHTML = `<span class="m-emoji">${m.emoji}</span><span class="m-word">${m.label}</span>`;
+    opt.onclick = () => { const d=getDay(currentDate); d.reflection.mood = d.reflection.mood===m.label?'':m.label; saveAll(); renderReflection(); };
+    mg.appendChild(opt);
+  });
+
+  // Sleep
+  document.getElementById('sleepTime').value = r.sleepTime || '';
+  document.getElementById('wakeTime').value = r.wakeTime || '';
+  updateSleepDuration(r.sleepTime, r.wakeTime);
+}
+
+function updateSleepDuration(sleepTime, wakeTime) {
+  const el = document.getElementById('sleepDuration');
+  if (!sleepTime || !wakeTime) { el.textContent = ''; return; }
+  const [sh,sm] = sleepTime.split(':').map(Number);
+  const [wh,wm] = wakeTime.split(':').map(Number);
+  let mins = (wh*60+wm) - (sh*60+sm);
+  if (mins < 0) mins += 1440; // crossed midnight
+  const h = Math.floor(mins/60), m = mins%60;
+  el.innerHTML = `Sleep duration: <span>${h}h ${m}m</span>`;
+}
+
+/* ── Notes ── */
+function renderNotes() {
+  document.getElementById('notesArea').value = getDay(currentDate).reflection.notes || '';
+}
+
+/* ── Bedtime ── */
+function renderBedtime() {
+  const day = getDay(currentDate);
+  const r = day.reflection;
+  document.getElementById('bedtimeInput').value = r.bedtime || '';
+  const note = document.getElementById('bedtimeNote');
+  if (r.bedtime) {
+    const [h, m] = r.bedtime.split(':').map(Number);
+    const now = new Date();
+    const target = new Date(); target.setHours(h, m, 0, 0);
+    if (target < now) target.setDate(target.getDate()+1);
+    const diff = Math.round((target - now) / 60000);
+    if (diff > 0 && diff < 600) {
+      note.innerHTML = `<span>${diff >= 60 ? Math.floor(diff/60)+'h '+diff%60+'m' : diff+'m'}</span> until bedtime`;
+    } else { note.textContent = ''; }
+  } else { note.textContent = ''; }
+}
+
+/* ════════════════════════════
+   FOOD SEARCH (Open Food Facts)
+════════════════════════════ */
+let _currentQuery = '';
+
+function onFoodSearch(val) {
+  const q = val.trim();
+  document.getElementById('searchResults').classList.remove('show');
+  document.getElementById('searchStatus').textContent = '';
+  clearTimeout(_searchTimer);
+  if (q.length < 2) return;
+  _currentQuery = q;
+  document.getElementById('searchStatus').textContent = '🔍 Searching…';
+  _searchTimer = setTimeout(() => doFoodSearch(q), 600);
+}
+
+async function doFoodSearch(q) {
+  if (q !== _currentQuery) return;
+  try {
+    const url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=8&fields=product_name,nutriments,image_small_url`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    const data = await res.json();
+    if (q !== _currentQuery) return;
+    const products = (data.products || []).filter(p => p.product_name && p.nutriments);
+    document.getElementById('searchStatus').textContent = products.length ? '' : 'No results — enter manually below.';
+    showSearchResults(products);
+  } catch(e) {
+    if (q !== _currentQuery) return;
+    document.getElementById('searchStatus').textContent = '⚡ Offline — enter manually below.';
+  }
+}
+
+function showSearchResults(products) {
+  const box = document.getElementById('searchResults');
+  box.innerHTML = '';
+  if (!products.length) { box.classList.remove('show'); return; }
+  products.forEach(p => {
+    const n = p.nutriments;
+    const cal = Math.round(n['energy-kcal_100g']||n['energy-kcal']||0);
+    const carbs = Math.round(n.carbohydrates_100g||0);
+    const protein = Math.round(n.proteins_100g||0);
+    const fat = Math.round(n.fat_100g||0);
+    const item = document.createElement('div');
+    item.className = 'search-result-item';
+    item.innerHTML = `
+      <div class="sri-name">${escHtml(p.product_name)}</div>
+      <div class="sri-meta">${cal} kcal &nbsp;·&nbsp; C:${carbs}g &nbsp;P:${protein}g &nbsp;F:${fat}g &nbsp;<span style="color:var(--text3);font-size:10px">(per 100g)</span></div>
+    `;
+    item.onclick = () => {
+      document.getElementById('foodName').value = p.product_name;
+      document.getElementById('foodCal').value = cal;
+      document.getElementById('foodCarbs').value = carbs;
+      document.getElementById('foodProtein').value = protein;
+      document.getElementById('foodFat').value = fat;
+      window._quickEmoji = '🍽️';
+      box.classList.remove('show');
+      document.getElementById('searchStatus').textContent = '✓ Filled from Open Food Facts (per 100g — adjust as needed)';
+    };
+    box.appendChild(item);
+  });
+  box.classList.add('show');
+}
+
+/* ════════════════════════════
+   MODALS
+════════════════════════════ */
+function openFoodModal(meal) {
+  _targetMeal = meal;
+  document.getElementById('foodName').value = '';
+  document.getElementById('foodCal').value = '';
+  document.getElementById('foodCarbs').value = '';
+  document.getElementById('foodProtein').value = '';
+  document.getElementById('foodFat').value = '';
+  document.getElementById('searchStatus').textContent = '';
+  document.getElementById('searchResults').classList.remove('show');
+  window._quickEmoji = null;
+  _currentQuery = '';
+
+  // Default time to now
+  const now = new Date();
+  document.getElementById('foodTime').value = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+
+  if (meal) document.getElementById('mealSelect').value = meal;
+
+  renderQuickChips();
+  document.getElementById('foodModal').classList.add('open');
+  setTimeout(() => document.getElementById('foodName').focus(), 350);
+}
+
+function closeModalById(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function closeModal(id, e) {
+  if (e && e.target.id !== id) return;
+  closeModalById(id);
+}
+
+function renderQuickChips() {
+  const scroll = document.getElementById('quickScroll');
+  scroll.innerHTML = '';
+  QUICK_FOODS.forEach(f => {
+    const chip = document.createElement('div');
+    chip.className = 'quick-chip';
+    chip.innerHTML = `${f.emoji} ${f.name}`;
+    chip.onclick = () => {
+      document.getElementById('foodName').value = f.name;
+      document.getElementById('foodCal').value = f.cal;
+      document.getElementById('foodCarbs').value = f.carbs;
+      document.getElementById('foodProtein').value = f.protein;
+      document.getElementById('foodFat').value = f.fat;
+      document.getElementById('searchResults').classList.remove('show');
+      document.getElementById('searchStatus').textContent = '';
+      window._quickEmoji = f.emoji;
+    };
+    scroll.appendChild(chip);
+  });
+}
+
+/* Meal time modal */
+function openMealTime(meal) {
+  _editMealTimeTarget = meal;
+  document.getElementById('mealTimeTitle').textContent = `${meal} Time`;
+  const day = getDay(currentDate);
+  const existing = day.mealTimes[meal];
+  if (existing) {
+    document.getElementById('mealTimeInput').value = existing;
+  } else {
+    const now = new Date();
+    document.getElementById('mealTimeInput').value = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  }
+  document.getElementById('mealTimeModal').classList.add('open');
+}
+
+function saveMealTime() {
+  const t = document.getElementById('mealTimeInput').value;
+  const day = getDay(currentDate);
+  day.mealTimes[_editMealTimeTarget] = t;
+  saveAll();
+  closeModalById('mealTimeModal');
+  renderMeals();
+}
+
+/* Med log modal */
+function openMedLog(idx) {
+  _editMedIdx = idx;
+  const meds = getMeds();
+  document.getElementById('medLogTitle').textContent = `Log ${meds[idx].name}`;
+  const now = new Date();
+  document.getElementById('medLogTime').value = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  _medFoodWithFood = 'yes';
+  setMedFood('yes');
+  document.getElementById('medLogModal').classList.add('open');
+}
+
+function setMedFood(val) {
+  _medFoodWithFood = val;
+  document.getElementById('medFoodYes').classList.toggle('active', val==='yes');
+  document.getElementById('medFoodNo').classList.toggle('active', val==='no');
+}
+
+function saveMedLog() {
+  const t = document.getElementById('medLogTime').value;
+  const day = getDay(currentDate);
+  day.medLogs[_editMedIdx] = { time: t, withFood: _medFoodWithFood };
+  saveAll();
+  closeModalById('medLogModal');
+  renderMeds();
+}
+
+function unlogMed(idx) {
+  const day = getDay(currentDate);
+  delete day.medLogs[idx];
+  saveAll();
+  renderMeds();
+}
+
+/* Med manage modal */
+function openMedManage() {
+  document.getElementById('newMedName').value = '';
+  document.getElementById('newMedDose').value = '';
+  renderMedManageList();
+  document.getElementById('medManageModal').classList.add('open');
+}
+
+function renderMedManageList() {
+  const meds = getMeds();
+  const list = document.getElementById('medManageList');
+  list.innerHTML = '';
+  if (meds.length === 0) {
+    list.innerHTML = '<div style="color:var(--text3);font-size:13px;padding:8px 0 4px;font-style:italic">No medications added yet.</div>';
+    return;
+  }
+  meds.forEach((med, idx) => {
+    const item = document.createElement('div');
+    item.className = 'med-manage-item';
+    item.innerHTML = `
+      <div>
+        <div class="med-manage-name">${escHtml(med.name)}</div>
+        <div class="med-manage-sub">${med.dose ? escHtml(med.dose) : 'No dose specified'}</div>
+      </div>
+      <button class="med-remove-btn" onclick="removeMed(${idx})">Remove</button>
+    `;
+    list.appendChild(item);
+  });
+}
+
+function addMedication() {
+  const name = document.getElementById('newMedName').value.trim();
+  if (!name) { document.getElementById('newMedName').focus(); return; }
+  const dose = document.getElementById('newMedDose').value.trim();
+  const meds = getMeds();
+  meds.push({ name, dose });
+  saveMeds(meds);
+  document.getElementById('newMedName').value = '';
+  document.getElementById('newMedDose').value = '';
+  renderMedManageList();
+  renderMeds();
+}
+
+function removeMed(idx) {
+  if (!confirm('Remove this medication?')) return;
+  const meds = getMeds();
+  meds.splice(idx, 1);
+  saveMeds(meds);
+  renderMedManageList();
+  renderMeds();
+}
+
+/* ════════════════════════════
+   ACTIONS
+════════════════════════════ */
+function addEntry() {
+  const name = document.getElementById('foodName').value.trim();
+  if (!name) { document.getElementById('foodName').focus(); return; }
+  const meal = document.getElementById('mealSelect').value;
+  const time = document.getElementById('foodTime').value;
+  const entry = {
+    name, meal,
+    cal: parseFloat(document.getElementById('foodCal').value)||0,
+    carbs: parseFloat(document.getElementById('foodCarbs').value)||0,
+    protein: parseFloat(document.getElementById('foodProtein').value)||0,
+    fat: parseFloat(document.getElementById('foodFat').value)||0,
+    emoji: window._quickEmoji || '🍽️',
+    time: time || null,
+    ts: Date.now()
+  };
+  const day = getDay(currentDate);
+  if (meal === 'Snack') { day.snacks.push(entry); }
+  else { entry.meal = meal; day.entries.push(entry); }
+  saveAll();
+  closeModalById('foodModal');
+  render();
+}
+
+function deleteEntry(type, idx) {
+  if (!confirm('Remove this entry?')) return;
+  const day = getDay(currentDate);
+  if (type === 'snack') day.snacks.splice(idx, 1);
+  else day.entries.splice(idx, 1);
+  saveAll();
+  render();
+}
+
+function editGoal() {
+  const val = prompt('Set your daily calorie goal:', getGoal());
+  if (val === null) return;
+  const n = parseInt(val);
+  if (isNaN(n)||n<100||n>10000) { alert('Please enter 100–10000.'); return; }
+  localStorage.setItem('nourish_goal', n);
+  saveAll();
+  render();
+}
+
+function saveSleep() {
+  const day = getDay(currentDate);
+  day.reflection.sleepTime = document.getElementById('sleepTime').value;
+  day.reflection.wakeTime = document.getElementById('wakeTime').value;
+  saveAll();
+  updateSleepDuration(day.reflection.sleepTime, day.reflection.wakeTime);
+}
+
+function saveNotes() {
+  const day = getDay(currentDate);
+  day.reflection.notes = document.getElementById('notesArea').value;
+  saveAll();
+}
+
+function saveBedtime() {
+  const day = getDay(currentDate);
+  day.reflection.bedtime = document.getElementById('bedtimeInput').value;
+  saveAll();
+  renderBedtime();
+}
+
+function changeDay(dir) {
+  const dt = new Date(currentDate+'T00:00:00');
+  dt.setDate(dt.getDate() + dir);
+  const next = dt.toISOString().slice(0,10);
+  if (next > todayStr()) return;
+  currentDate = next;
+  render();
+}
+
+/* ════════════════════════════
+   UTILS
+════════════════════════════ */
+function fmtTime(t) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  const ampm = h >= 12 ? 'pm' : 'am';
+  const h12 = h % 12 || 12;
+  return `${h12}:${m.toString().padStart(2,'0')}${ampm}`;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Close modals when tapping overlay
+['foodModal','mealTimeModal','medLogModal','medManageModal'].forEach(id => {
+  document.getElementById(id).addEventListener('click', function(e) {
+    if (e.target === this) closeModalById(id);
+  });
+});
+
+// Install banner
+(function() {
+  if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !window.navigator.standalone) {
+    document.getElementById('installBanner').classList.add('show');
+  }
+})();
+
+// Init
+render();
+</script>
+</body>
+</html>
